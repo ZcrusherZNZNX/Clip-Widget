@@ -1,0 +1,11 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Plain static HTML: no framework, no dependencies and no build command.
+[build]
+  publish = "."
+
+# The page is named index1.html, so "/" would return a 404 without this rewrite.
+[[redirects]]
+  from = "/"
+  to = "/index1.html"
+  status = 200
