@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CLIP.LOG — Clipper Streak & Campaign Tracker</title>
+  <meta name="application-name" content="CLIP.LOG" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CLIP.LOG" />
+  <meta name="theme-color" content="#0b0c0d" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5c0a'/%3E%3Ccircle cx='22' cy='22' r='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='22' cy='42' r='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M26 26L46 44M26 38L46 20' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5c0a'/%3E%3Ccircle cx='22' cy='22' r='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='22' cy='42' r='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M26 26L46 44M26 38L46 20' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22CLIP.LOG%22%2C%22short_name%22%3A%22CLIP.LOG%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0c0d%22%2C%22theme_color%22%3A%22%230b0c0d%22%2C%22start_url%22%3A%22.%22%7D" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #f4f4f1;
+      --surface: #ffffff;
+      --surface-2: #ecece7;
+      --border: #d8d8d0;
+      --border-strong: #c2c2b8;
+      --text: #111213;
+      --text-muted: #5b5e63;
+      --text-dim: #7b7f86;
+      --accent: #e54d00;
+      --accent-soft: rgba(229, 77, 0, 0.10);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.10);
+      --blue: #2563eb;
+      --grid-line: rgba(17, 18, 19, 0.07);
+      --heat-0: #e7e7e2;
+      --heat-1: #fcd3b8;
+      --heat-2: #fb9e66;
+      --heat-3: #f97316;
+      --heat-4: #c2410c;
+    }
+
+    .dark {
+      --bg: #0b0c0d;
+      --surface: #121416;
+      --surface-2: #191c1f;
+      --border: #24282d;
+      --border-strong: #32373e;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #ff5c0a;
+      --accent-soft: rgba(255, 92, 10, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.12);
+      --blue: #60a5fa;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --heat-0: #1b1f24;
+      --heat-1: #4b2312;
+      --heat-2: #7c3314;
+      --heat-3: #c24a12;
+      --heat-4: #ff5c0a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .streak-card {
+      background-image: radial-gradient(circle at top right, var(--accent-soft), transparent 62%);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .surface-2 {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hairline-t {
+      border-top: 1px solid var(--border);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .seg-btn {
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .seg-btn.active {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    input, select, textarea {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .heat-cell {
+      width: 100%;
+      height: 24px;
+      border-radius: 3px;
+      transition: transform 0.1s ease, outline-color 0.1s ease;
+    }
+    .heat-cell:hover {
+      transform: scale(1.12);
+      outline: 1.5px solid var(--text);
+      z-index: 2;
+      position: relative;
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scroll-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Smooth Theme Transition */
+    body, .surface, .surface-2, .btn-ghost, input, select, textarea, header, section, table, th, td {
+      transition: background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.32s ease,
+                  border-color 0.32s ease;
+    }
+
+    @keyframes themeSpinPop {
+      0% { transform: rotate(-90deg) scale(0.65); opacity: 0.35; }
+      60% { transform: rotate(12deg) scale(1.12); opacity: 1; }
+      100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+    .theme-icon-animate {
+      animation: themeSpinPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+
+    .toast-enter {
+      animation: toastIn 0.2s ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
+    <!-- Top Studio Header -->
+    <header class="surface rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded flex items-center justify-center shrink-0" style="background-color: var(--accent); color: #fff;">
+          <i data-lucide="scissors" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight font-mono">CLIP.LOG</h1>
+            <span id="dayBadge" class="text-[11px] font-mono px-1.5 py-0.5 rounded surface-2 tabular" style="color: var(--text-muted);">DAY 1</span>
+            <button id="todayStatusBadge" type="button" class="text-[10px] font-mono px-1.5 py-0.5 rounded font-medium hidden sm:inline-flex items-center gap-1 transition-opacity hover:opacity-85"></button>
+          </div>
+          <button id="editStartDateBtn" type="button" class="text-xs flex items-center gap-1 hover:underline truncate" style="color: var(--text-dim);" title="Ubah tanggal mulai clipping">
+            <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i>
+            <span id="startDateLabel">Mulai: -</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="exportCsvBtn" type="button" class="btn-ghost rounded px-2.5 py-1.5 text-xs font-medium flex items-center gap-1.5" title="Export CSV">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button id="backupBtn" type="button" class="btn-ghost rounded px-2.5 py-1.5 text-xs font-medium flex items-center gap-1.5" title="Backup / Restore JSON">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Data</span>
+        </button>
+        <button id="themeToggleBtn" type="button" class="btn-ghost rounded p-1.5" title="Ganti tema Gelap/Terang" aria-label="Ganti tema">
+          <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="openLogModalBtn" type="button" class="btn-primary rounded px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Log Clip</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Notice Banner -->
+    <div id="demoBanner" class="hidden rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs surface-2" style="border-color: var(--border-strong);">
+      <div class="flex items-center gap-2" style="color: var(--text-muted);">
+        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+        <span>Lagi pakai <strong style="color: var(--text);">data contoh 14 hari</strong> biar langsung kelihatan grafiknya.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clearDemoBtn" type="button" class="font-mono text-[11px] font-semibold px-2 py-1 rounded btn-primary">Mulai dari Nol</button>
+      </div>
+    </div>
+
+    <!-- KPI Strip: Streak + Core Totals -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Streak Card -->
+      <div class="surface kpi-card streak-card rounded-lg p-3.5 sm:p-4 flex flex-col justify-between gap-2 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-dim);">Day Streak</span>
+          <span id="streakStatusPill" class="text-[10px] font-mono px-1.5 py-0.5 rounded font-medium" style="background-color: var(--accent-soft); color: var(--accent);">AKTIF</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpiStreak" class="text-2xl sm:text-3xl font-bold font-mono tabular leading-none">0</span>
+          <span class="text-xs" style="color: var(--text-muted);">hari</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--text-dim);">
+          <span>Rekor: <strong id="kpiBestStreak" style="color: var(--text-muted);">0</strong>h</span>
+          <span id="kpiActiveDays">0 hari aktif</span>
+        </div>
+      </div>
+
+      <!-- Total Videos -->
+      <div class="surface kpi-card rounded-lg p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-dim);">Total Video</span>
+          <i data-lucide="clapperboard" class="w-3.5 h-3.5" style="color: var(--text-dim);"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpiVideos" class="text-2xl sm:text-3xl font-bold font-mono tabular leading-none">0</span>
+          <span class="text-xs" style="color: var(--text-muted);">clips</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--text-dim);">
+          <span>Rata-rata: <strong id="kpiAvgVideos" style="color: var(--text-muted);">0</strong>/hari</span>
+          <span id="kpiTodayVideos">Hari ini: 0</span>
+        </div>
+      </div>
+
+      <!-- Total Views -->
+      <div class="surface kpi-card rounded-lg p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-dim);">Total Views</span>
+          <i data-lucide="eye" class="w-3.5 h-3.5" style="color: var(--text-dim);"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpiViews" class="text-2xl sm:text-3xl font-bold font-mono tabular leading-none">0</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--text-dim);">
+          <span>Avg: <strong id="kpiAvgViewsPerClip" style="color: var(--text-muted);">0</strong>/clip</span>
+          <span id="kpiViewsTrend" style="color: var(--green);">+0</span>
+        </div>
+      </div>
+
+      <!-- Total Cuan -->
+      <div class="surface kpi-card rounded-lg p-3.5 sm:p-4 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider" style="color: var(--text-dim);">Total Cuan</span>
+          <i data-lucide="banknote" class="w-3.5 h-3.5" style="color: var(--green);"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5 min-w-0">
+          <span id="kpiCuan" class="text-xl sm:text-2xl font-bold font-mono tabular leading-none truncate" style="color: var(--green);">Rp 0</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--text-dim);">
+          <span>RPM: <strong id="kpiRpm" style="color: var(--text-muted);">Rp 0</strong></span>
+          <span id="kpiCuanPerClip">Rp 0/clip</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Grid: Chart + Streak/Target Side Panel -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Growth Chart Panel -->
+      <div class="lg:col-span-8 surface rounded-lg p-4 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-semibold tracking-tight">Grafik Kenaikan</h2>
+              <span id="chartGrowthPill" class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded tabular" style="background-color: var(--green-soft); color: var(--green);">+0%</span>
+            </div>
+            <p id="chartSubtitle" class="text-[11px] font-mono" style="color: var(--text-dim);">Perkembangan kumulatif berdasarkan tanggal pencatatan</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Metric Switch -->
+            <div class="inline-flex p-0.5 rounded surface-2 text-[11px] font-mono" role="group" aria-label="Metrik grafik">
+              <button type="button" class="seg-btn active px-2.5 py-1 rounded" data-metric="views">Views</button>
+              <button type="button" class="seg-btn px-2.5 py-1 rounded" data-metric="cuan">Cuan</button>
+              <button type="button" class="seg-btn px-2.5 py-1 rounded" data-metric="videos">Video</button>
+            </div>
+            <!-- Mode Switch -->
+            <div class="inline-flex p-0.5 rounded surface-2 text-[11px] font-mono" role="group" aria-label="Mode grafik">
+              <button type="button" class="seg-btn active px-2.5 py-1 rounded" data-mode="cumulative">Kumulatif</button>
+              <button type="button" class="seg-btn px-2.5 py-1 rounded" data-mode="daily">Harian</button>
+            </div>
+            <!-- Range Switch -->
+            <div class="inline-flex p-0.5 rounded surface-2 text-[11px] font-mono" role="group" aria-label="Rentang waktu">
+              <button type="button" class="seg-btn px-2 py-1 rounded" data-range="7">7H</button>
+              <button type="button" class="seg-btn active px-2 py-1 rounded" data-range="14">14H</button>
+              <button type="button" class="seg-btn px-2 py-1 rounded" data-range="30">30H</button>
+              <button type="button" class="seg-btn px-2 py-1 rounded" data-range="all">All</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Mini Stats Strip -->
+        <div class="grid grid-cols-3 gap-2 rounded-md px-3 py-2 surface-2 text-[11px] font-mono">
+          <div class="min-w-0">
+            <div class="text-[9px] uppercase tracking-wider" style="color: var(--text-dim);">Total Rentang</div>
+            <div id="chartStatTotal" class="font-semibold tabular truncate mt-0.5">-</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[9px] uppercase tracking-wider" style="color: var(--text-dim);">Rata-rata / Hari</div>
+            <div id="chartStatAvg" class="font-semibold tabular truncate mt-0.5">-</div>
+          </div>
+          <div class="min-w-0 text-right">
+            <div class="text-[9px] uppercase tracking-wider" style="color: var(--text-dim);">Hari Tertinggi</div>
+            <div id="chartStatPeak" class="font-semibold tabular truncate mt-0.5" style="color: var(--accent);">-</div>
+          </div>
+        </div>
+
+        <div class="relative flex-1 min-h-[230px] w-full">
+          <canvas id="growthChart"></canvas>
+          <div id="chartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+            <i data-lucide="trending-up" class="w-8 h-8 mb-2" style="color: var(--text-dim);"></i>
+            <p class="text-sm font-medium">Belum ada data grafik</p>
+            <p class="text-xs mt-0.5" style="color: var(--text-dim);">Klik <strong>+ Log Clip</strong> untuk mencatat progres hari pertamamu.</p>
+          </div>
+        </div>
+
+        <!-- Fixed Non-Blocking Chart Readout Bar (replaces floating popup) -->
+        <div id="chartReadoutBar" class="rounded-md px-3 py-2 surface-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="readoutDot" class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+            <span id="readoutDate" class="font-semibold" style="color: var(--text);">—</span>
+            <span id="readoutMain" style="color: var(--text-muted);">Tap / arahkan ke grafik</span>
+          </div>
+          <div id="readoutDetails" class="flex items-center gap-2.5 flex-wrap text-[11px]" style="color: var(--text-dim);">
+            <span id="readoutVid">— vid</span>
+            <span>·</span>
+            <span id="readoutViews">— views</span>
+            <span>·</span>
+            <span id="readoutCuan" style="color: var(--green);">Rp —</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Streak Matrix + Monthly Targets -->
+      <div class="lg:col-span-4 flex flex-col gap-3">
+        <!-- 28-Day Streak Matrix -->
+        <div class="surface rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-semibold tracking-tight">Streak Matrix</h2>
+                <span id="matrixStreakBadge" class="inline-flex items-center gap-1 text-[11px] font-mono font-bold px-1.5 py-0.5 rounded tabular" style="background-color: var(--accent-soft); color: var(--accent);" title="Streak aktif saat ini">
+                  <i data-lucide="flame" class="w-3 h-3 fill-current"></i>
+                  <span id="matrixStreakCount">0</span>
+                </span>
+              </div>
+              <p class="text-[11px] font-mono" style="color: var(--text-dim);">35 hari terakhir (5 minggu)</p>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] font-mono" style="color: var(--text-dim);">
+              <span>0</span>
+              <span class="w-2.5 h-2.5 rounded-[2px]" style="background-color: var(--heat-0);"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px]" style="background-color: var(--heat-2);"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px]" style="background-color: var(--heat-4);"></span>
+              <span>+</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-[10px] font-mono text-center" style="color: var(--text-dim);">
+            <span>Sn</span><span>Sl</span><span>Rb</span><span>Km</span><span>Jm</span><span>Sb</span><span>Mg</span>
+          </div>
+          <div id="streakGrid" class="grid grid-cols-7 gap-1.5"></div>
+          <div id="heatTooltip" class="text-[11px] font-mono min-h-[18px] truncate" style="color: var(--text-muted);">
+            Arahkan ke kotak buat lihat detail tanggal.
+          </div>
+        </div>
+
+        <!-- Monthly Target Card -->
+        <div class="surface rounded-lg p-4 space-y-3 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold tracking-tight">Target Bulan Ini</h2>
+            <button id="editTargetBtn" type="button" class="text-[11px] font-mono hover:underline flex items-center gap-1" style="color: var(--text-dim);">
+              <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+              <span>Edit</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span style="color: var(--text-muted);">Target Cuan</span>
+              <span id="targetCuanText" class="tabular">Rp 0 / Rp 0</span>
+            </div>
+            <div class="h-2 rounded-sm overflow-hidden" style="background-color: var(--surface-2);">
+              <div id="targetCuanBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--green);"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--text-dim);">
+              <span id="targetCuanPct">0%</span>
+              <span id="targetCuanGap">Sisa Rp 0</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span style="color: var(--text-muted);">Target Video</span>
+              <span id="targetVideoText" class="tabular">0 / 0 clips</span>
+            </div>
+            <div class="h-2 rounded-sm overflow-hidden" style="background-color: var(--surface-2);">
+              <div id="targetVideoBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--text-dim);">
+              <span id="targetVideoPct">0%</span>
+              <span id="targetVideoGap">Sisa 0 clips</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Breakdown -->
+    <section class="surface rounded-lg p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold tracking-tight">Ringkasan per Platform</h2>
+          <p class="text-[11px] font-mono" style="color: var(--text-dim);">Total video, views & cuan tiap platform · klik buat filter</p>
+        </div>
+        <button id="clearPlatformFilterBtn" type="button" class="hidden text-[11px] font-mono px-2 py-1 rounded btn-ghost">Semua Platform</button>
+      </div>
+      <div id="platformStatsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- Multi-Account & Niche Views Tracker -->
+    <section class="surface rounded-lg p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold tracking-tight">Akun & Views per Platform</h2>
+            <span id="accountsGrandTotalPill" class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded surface-2 tabular" style="color: var(--text-muted);">0 views</span>
+          </div>
+          <p class="text-[11px] font-mono" style="color: var(--text-dim);">Catat total views per akun & niche lintas TikTok, Instagram, YouTube (tanpa dobel hitung video)</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex p-0.5 rounded surface-2 text-[11px] font-mono" role="group" aria-label="Filter platform akun">
+            <button type="button" class="seg-btn active px-2 py-1 rounded" data-acc-plat="all">Semua</button>
+            <button type="button" class="seg-btn px-2 py-1 rounded" data-acc-plat="TikTok">TikTok</button>
+            <button type="button" class="seg-btn px-2 py-1 rounded" data-acc-plat="Instagram">Instagram</button>
+            <button type="button" class="seg-btn px-2 py-1 rounded" data-acc-plat="YouTube">YouTube</button>
+          </div>
+          <button id="openAccountModalBtn" type="button" class="btn-ghost rounded px-2.5 py-1 text-xs font-medium flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Akun</span>
+          </button>
+        </div>
+      </div>
+      <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Campaign Breakdown -->
+    <section class="surface rounded-lg p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold tracking-tight">Campaign Aktif</h2>
+          <p class="text-[11px] font-mono" style="color: var(--text-dim);">Klik kartu campaign buat filter grafik & log di bawah</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clearFilterBtn" type="button" class="hidden text-[11px] font-mono px-2 py-1 rounded btn-ghost">Reset Filter</button>
+          <button id="openCampaignModalBtn" type="button" class="btn-ghost rounded px-2.5 py-1 text-xs font-medium flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Campaign</span>
+          </button>
+        </div>
+      </div>
+      <div id="campaignList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- Daily Log Table -->
+    <section class="surface rounded-lg overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold tracking-tight">Log Pencatatan</h2>
+          <span id="logCountBadge" class="text-[11px] font-mono px-1.5 py-0.5 rounded surface-2 tabular" style="color: var(--text-muted);">0</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2" style="color: var(--text-dim);"></i>
+            <input id="searchInput" type="text" placeholder="Cari campaign / catatan..." class="rounded pl-8 pr-3 py-1 text-xs w-44 sm:w-56" />
+          </div>
+          <select id="platformFilterSelect" class="rounded px-2.5 py-1 text-xs font-mono">
+            <option value="all">Semua Platform</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Instagram">Instagram</option>
+            <option value="YouTube">YouTube</option>
+          </select>
+          <select id="campaignFilterSelect" class="rounded px-2.5 py-1 text-xs font-mono">
+            <option value="all">Semua Campaign</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto scroll-thin">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="text-[11px] font-mono uppercase tracking-wider hairline-b" style="color: var(--text-dim); background-color: var(--surface-2);">
+              <th class="py-2.5 px-4 font-medium">Tanggal</th>
+              <th class="py-2.5 px-3 font-medium">Platform</th>
+              <th class="py-2.5 px-3 font-medium">Campaign</th>
+              <th class="py-2.5 px-3 font-medium text-right">Video</th>
+              <th class="py-2.5 px-3 font-medium text-right">Views</th>
+              <th class="py-2.5 px-3 font-medium text-right">Cuan</th>
+              <th class="py-2.5 px-3 font-medium text-right">RPM</th>
+              <th class="py-2.5 px-3 font-medium">Catatan</th>
+              <th class="py-2.5 px-4 font-medium text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="text-xs font-mono divide-y" style="border-color: var(--border);"></tbody>
+        </table>
+      </div>
+      <div id="tableEmpty" class="hidden py-10 text-center">
+        <p class="text-sm font-medium">Belum ada catatan yang cocok</p>
+        <p class="text-xs mt-1" style="color: var(--text-dim);">Tambah log baru buat mulai ngelacak streak, views, dan cuan kamu.</p>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono px-1" style="color: var(--text-dim);">
+      <span>Data tersimpan otomatis di browser lokal (localStorage).</span>
+      <span>CLIP.LOG · Unslop Studio Build</span>
+    </footer>
+  </div>
+
+  <!-- Log Entry Modal -->
+  <div id="logModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.65);">
+    <div class="surface rounded-lg w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex items-center justify-between">
+        <h3 id="logModalTitle" class="text-sm font-semibold font-mono">Log Clip Baru</h3>
+        <button type="button" class="btn-ghost rounded p-1" data-close="logModal" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="logForm" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="logId" />
+        <div id="dupDateWarning" class="hidden rounded-md p-2.5 text-[11px] font-mono space-y-2" style="background-color: rgba(234,179,8,0.12); border: 1px solid rgba(234,179,8,0.45); color: var(--text);">
+          <div class="flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5" style="color: #eab308;"></i>
+            <div>
+              <div class="font-semibold" style="color: #eab308;">Campaign ini di tanggal tersebut sudah diisi!</div>
+              <div id="dupDateDetail" class="mt-0.5" style="color: var(--text-muted);"></div>
+              <div class="mt-1 text-[10px]" style="color: var(--text-dim);">Mau catat campaign lain di tanggal yang sama? Ganti nama campaign di bawah.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="switchToEditDupBtn" type="button" class="px-2.5 py-1 rounded font-semibold text-black" style="background-color: #eab308;">Edit Catatan Lama</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Tanggal</span>
+            <input id="logDate" type="date" required class="w-full rounded px-2.5 py-2 font-mono" />
+          </label>
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Campaign</span>
+            <input id="logCampaign" type="text" list="campaignDatalist" required maxlength="40" placeholder="Tulis nama campaign..." class="w-full rounded px-2.5 py-2 font-mono" autocomplete="off" />
+            <datalist id="campaignDatalist"></datalist>
+          </label>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono" style="color: var(--text-muted);">Platform Upload (bisa pilih lebih dari 1)</span>
+            <span id="logPlatformHint" class="text-[10px] font-mono" style="color: var(--text-dim);">0 dipilih</span>
+          </div>
+          <div id="logPlatformGroup" class="grid grid-cols-3 gap-2">
+            <label class="plat-check-pill cursor-pointer select-none rounded-md px-2.5 py-2 flex items-center justify-center gap-1.5 text-[11px] font-mono font-medium transition-colors surface-2">
+              <input type="checkbox" name="logPlatforms" value="TikTok" class="hidden" />
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: #ff5c0a;"></span>
+              <span>TikTok</span>
+            </label>
+            <label class="plat-check-pill cursor-pointer select-none rounded-md px-2.5 py-2 flex items-center justify-center gap-1.5 text-[11px] font-mono font-medium transition-colors surface-2">
+              <input type="checkbox" name="logPlatforms" value="Instagram" class="hidden" />
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: #e879f9;"></span>
+              <span>Instagram</span>
+            </label>
+            <label class="plat-check-pill cursor-pointer select-none rounded-md px-2.5 py-2 flex items-center justify-center gap-1.5 text-[11px] font-mono font-medium transition-colors surface-2">
+              <input type="checkbox" name="logPlatforms" value="YouTube" class="hidden" />
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: #f87171;"></span>
+              <span>YouTube</span>
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Jumlah Video</span>
+            <input id="logVideos" type="number" min="0" step="1" required placeholder="cth: 3" class="w-full rounded px-2.5 py-2 font-mono tabular" />
+          </label>
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Total Views</span>
+            <input id="logViews" type="number" min="0" step="1" required placeholder="cth: 45000" class="w-full rounded px-2.5 py-2 font-mono tabular" />
+          </label>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="logCuan" class="font-mono" style="color: var(--text-muted);">Cuan Dihasilkan (Rp)</label>
+            <button id="calcRpmBtn" type="button" class="font-mono text-[11px] hover:underline" style="color: var(--accent);">Hitung dari Rate Campaign</button>
+          </div>
+          <input id="logCuan" type="number" min="0" step="100" required placeholder="cth: 135000" class="w-full rounded px-2.5 py-2 font-mono tabular" />
+        </div>
+        <label class="space-y-1 block">
+          <span class="font-mono" style="color: var(--text-muted);">Catatan (opsional)</span>
+          <input id="logNote" type="text" maxlength="120" placeholder="cth: Clip podcast viral FYP TikTok" class="w-full rounded px-2.5 py-2" />
+        </label>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" class="btn-ghost rounded px-3 py-1.5 font-medium" data-close="logModal">Batal</button>
+          <button id="saveLogSubmitBtn" type="submit" class="btn-primary rounded px-4 py-1.5 font-semibold">Simpan Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Campaign Modal -->
+  <div id="campaignModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.65);">
+    <div class="surface rounded-lg w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex items-center justify-between">
+        <h3 class="text-sm font-semibold font-mono">Tambah / Edit Campaign</h3>
+        <button type="button" class="btn-ghost rounded p-1" data-close="campaignModal" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="campaignForm" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="campId" />
+        <label class="space-y-1 block">
+          <span class="font-mono" style="color: var(--text-muted);">Nama Campaign / Brand</span>
+          <input id="campName" type="text" required maxlength="40" placeholder="cth: Podcast Alpha" class="w-full rounded px-2.5 py-2" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="font-mono" style="color: var(--text-muted);">Skema Bayaran</span>
+          <select id="campRateType" class="w-full rounded px-2.5 py-2 font-mono">
+            <option value="views">Per 1K Views (RPM)</option>
+            <option value="video">Per Video (Flat Rate)</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1 block">
+            <span id="campRpmLabel" class="font-mono" style="color: var(--text-muted);">Rate RPM (Rp / 1K views)</span>
+            <input id="campRpm" type="number" min="0" step="100" required placeholder="cth: 3000" class="w-full rounded px-2.5 py-2 font-mono tabular" />
+          </label>
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Platform Utama</span>
+            <select id="campPlatform" class="w-full rounded px-2.5 py-2 font-mono">
+              <option value="TikTok">TikTok</option>
+              <option value="Instagram">Instagram</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Multi">Multi</option>
+            </select>
+          </label>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="deleteCampBtn" type="button" class="hidden text-[11px] font-mono px-2.5 py-1.5 rounded border" style="color: #ef4444; border-color: rgba(239,68,68,0.4);">Hapus</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="btn-ghost rounded px-3 py-1.5 font-medium" data-close="campaignModal">Batal</button>
+            <button type="submit" class="btn-primary rounded px-4 py-1.5 font-semibold">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.65);">
+    <div class="surface rounded-lg w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex items-center justify-between">
+        <h3 id="accountModalTitle" class="text-sm font-semibold font-mono">Tambah Akun</h3>
+        <button type="button" class="btn-ghost rounded p-1" data-close="accountModal" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="accountForm" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="accId" />
+        <div class="grid grid-cols-2 gap-3">
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Nama Akun</span>
+            <input id="accName" type="text" required maxlength="32" placeholder="cth: Akun 1" class="w-full rounded px-2.5 py-2" />
+          </label>
+          <label class="space-y-1 block">
+            <span class="font-mono" style="color: var(--text-muted);">Niche</span>
+            <input id="accNiche" type="text" required maxlength="40" placeholder="cth: Business & Motivation" class="w-full rounded px-2.5 py-2" />
+          </label>
+        </div>
+        <div class="rounded-md p-3 surface-2 space-y-2.5">
+          <div class="text-[11px] font-mono" style="color: var(--text-muted);">Platform aktif & Total Views (klik × untuk hapus platform)</div>
+          <div id="accPlatformsEditor" class="space-y-2"></div>
+          <div id="accAddPlatformRow" class="pt-1.5 flex flex-wrap items-center gap-1.5 hairline-t">
+            <span class="text-[10px] font-mono mr-1" style="color: var(--text-dim);">Tambah:</span>
+            <div id="accAddPlatformBtns" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+        <div class="pt-1 flex items-center justify-between gap-2">
+          <button id="deleteAccBtn" type="button" class="hidden text-[11px] font-mono px-2.5 py-1.5 rounded border" style="color: #ef4444; border-color: rgba(239,68,68,0.4);">Hapus</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="btn-ghost rounded px-3 py-1.5 font-medium" data-close="accountModal">Batal</button>
+            <button type="submit" class="btn-primary rounded px-4 py-1.5 font-semibold">Simpan Akun</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Target / Start Date Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.65);">
+    <div class="surface rounded-lg w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex items-center justify-between">
+        <h3 class="text-sm font-semibold font-mono">Pengaturan & Target</h3>
+        <button type="button" class="btn-ghost rounded p-1" data-close="settingsModal" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="settingsForm" class="p-4 space-y-3 text-xs">
+        <label class="space-y-1 block">
+          <span class="font-mono" style="color: var(--text-muted);">Tanggal Mulai Clipping</span>
+          <input id="settingStartDate" type="date" required class="w-full rounded px-2.5 py-2 font-mono" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="font-mono" style="color: var(--text-muted);">Target Cuan Bulanan (Rp)</span>
+          <input id="settingTargetCuan" type="number" min="0" step="50000" required class="w-full rounded px-2.5 py-2 font-mono tabular" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="font-mono" style="color: var(--text-muted);">Target Video Bulanan (clips)</span>
+          <input id="settingTargetVideos" type="number" min="1" step="1" required class="w-full rounded px-2.5 py-2 font-mono tabular" />
+        </label>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" class="btn-ghost rounded px-3 py-1.5 font-medium" data-close="settingsModal">Batal</button>
+          <button type="submit" class="btn-primary rounded px-4 py-1.5 font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Backup/Restore Modal -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0,0,0,0.65);">
+    <div class="surface rounded-lg w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex items-center justify-between">
+        <h3 class="text-sm font-semibold font-mono">Backup & Restore Data</h3>
+        <button type="button" class="btn-ghost rounded p-1" data-close="backupModal" aria-label="Tutup">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p style="color: var(--text-muted);">Simpan cadangan JSON biar data streak & campaign aman, atau muat ulang data contoh.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportJsonBtn" type="button" class="btn-primary rounded px-3 py-1.5 font-semibold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download JSON
+          </button>
+          <label class="btn-ghost rounded px-3 py-1.5 font-medium flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button id="loadDemoBtn" type="button" class="btn-ghost rounded px-3 py-1.5 font-medium">Muat Contoh</button>
+          <button id="wipeAllBtn" type="button" class="rounded px-3 py-1.5 font-medium border" style="color: #ef4444; border-color: rgba(239,68,68,0.4);">Hapus Semua</button>
+        </div>
+        <div id="confirmWipeBox" class="hidden rounded p-3 surface-2 space-y-2" style="border-color: rgba(239,68,68,0.45);">
+          <p class="font-medium" style="color: #ef4444;">Yakin hapus semua log & mulai dari nol?</p>
+          <div class="flex gap-2">
+            <button id="confirmWipeYes" type="button" class="rounded px-3 py-1 text-white font-semibold" style="background-color: #ef4444;">Ya, Hapus</button>
+            <button id="confirmWipeNo" type="button" class="btn-ghost rounded px-3 py-1">Batal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'cliplog_state_v1';
+    const TODAY = new Date().toISOString().slice(0, 10);
+
+    function addDays(dateStr, delta) {
+      const d = new Date(dateStr + 'T12:00:00');
+      d.setDate(d.getDate() + delta);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function diffDays(startStr, endStr) {
+      const a = new Date(startStr + 'T12:00:00');
+      const b = new Date(endStr + 'T12:00:00');
+      return Math.floor((b - a) / 86400000);
+    }
+
+    function formatShortDate(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${d.getDate()} ${months[d.getMonth()]}`;
+    }
+
+    function formatFullDate(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function formatCompact(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(num >= 10000000 ? 1 : 2).replace(/\.0+$/, '') + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(num >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'K';
+      return String(Math.round(num));
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+    }
+
+    function formatRpCompact(num) {
+      if (num >= 1000000) return 'Rp ' + (num / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'jt';
+      if (num >= 1000) return 'Rp ' + (num / 1000).toFixed(num >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'rb';
+      return 'Rp ' + Math.round(num);
+    }
+
+    function buildDemoState() {
+      const startDate = addDays(TODAY, -13);
+      const campaigns = [
+        { id: 'c1', name: 'Podcast Malam', rpm: 3000, platform: 'TikTok' },
+        { id: 'c2', name: 'Brand Finansial', rpm: 4500, platform: 'Multi' },
+        { id: 'c3', name: 'Gaming Highlight', rpm: 2000, platform: 'Shorts' }
+      ];
+      const seed = [
+        [-13, 'c1', 'TikTok',         2, 18400, 55200, 'Hari pertama mulai clipping'],
+        [-12, 'c1', 'TikTok',         3, 27600, 82800, 'Hook 3 detik awal mulai jalan'],
+        [-11, 'c3', 'YouTube',        2, 22100, 44200, 'Clip clutch rank match'],
+        [-10, 'c1', 'Instagram',      3, 41500, 124500, '1 reels tembus 25K views'],
+        [-9,  'c2', 'Instagram',      2, 33000, 148500, 'Campaign baru, RPM lumayan'],
+        [-8,  'c3', 'YouTube',        3, 39200, 78400, 'Rutin upload jam 19.00'],
+        [-7,  'c1', 'TikTok',         2, 54000, 162000, 'Potongan debat rame komen'],
+        [-6,  'c2', 'Instagram',      3, 48700, 219150, 'Subtitle lebih rapi & kontras'],
+        [-5,  'c1', 'TikTok',         4, 86200, 258600, 'Tembus FYP beruntun'],
+        [-4,  'c2', 'TikTok',         2, 61000, 274500, 'Cross-post video finansial'],
+        [-3,  'c3', 'YouTube',        3, 44800, 89600, 'Compile moment lucu'],
+        [-2,  'c1', 'TikTok',         4, 112500, 337500, 'Video paling rame minggu ini'],
+        [-1,  'c2', 'Instagram',      3, 95400, 429300, 'Closing campaign batch 1'],
+        [0,   'c1', 'TikTok',         2, 68200, 204600, 'Upload awal hari, streak lanjut']
+      ];
+      const logs = seed.map((item, idx) => ({
+        id: 'demo_' + idx,
+        date: addDays(TODAY, item[0]),
+        campaignId: item[1],
+        platform: item[2],
+        videos: item[3],
+        views: item[4],
+        cuan: item[5],
+        note: item[6]
+      }));
+      const accounts = [
+        {
+          id: 'acc_1',
+          name: 'Akun 1',
+          niche: 'Business & Motivation',
+          activePlatforms: ['TikTok', 'Instagram'],
+          views: { TikTok: 285000, Instagram: 142000, YouTube: 0 }
+        },
+        {
+          id: 'acc_2',
+          name: 'Akun 2',
+          niche: 'Cinema & Entertainment',
+          activePlatforms: ['TikTok', 'Instagram', 'YouTube'],
+          views: { TikTok: 410000, Instagram: 198000, YouTube: 82000 }
+        }
+      ];
+      return {
+        isDemo: true,
+        theme: 'dark',
+        startDate,
+        targetCuan: 5000000,
+        targetVideos: 60,
+        campaigns,
+        logs,
+        accounts
+      };
+    }
+
+    function buildEmptyState() {
+      return {
+        isDemo: false,
+        theme: state ? state.theme : 'dark',
+        startDate: TODAY,
+        targetCuan: 3000000,
+        targetVideos: 60,
+        campaigns: [
+          { id: 'c_' + Date.now(), name: 'Campaign Utama', rpm: 3000, platform: 'TikTok' }
+        ],
+        logs: [],
+        accounts: [
+          { id: 'acc_1', name: 'Akun 1', niche: 'Business & Motivation', views: { TikTok: 0, Instagram: 0, YouTube: 0 } },
+          { id: 'acc_2', name: 'Akun 2', niche: 'Cinema & Entertainment', views: { TikTok: 0, Instagram: 0, YouTube: 0 } }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.campaigns) && Array.isArray(parsed.logs)) {
+            if (!Array.isArray(parsed.accounts)) {
+              parsed.accounts = [
+                { id: 'acc_1', name: 'Akun 1', niche: 'Business & Motivation', views: { TikTok: 0, Instagram: 0, YouTube: 0 } },
+                { id: 'acc_2', name: 'Akun 2', niche: 'Cinema & Entertainment', views: { TikTok: 0, Instagram: 0, YouTube: 0 } }
+              ];
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return buildDemoState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    const PLATFORMS = [
+      { id: 'TikTok', label: 'TikTok', color: '#ff5c0a', short: 'TT' },
+      { id: 'Instagram', label: 'Instagram', color: '#e879f9', short: 'IG' },
+      { id: 'YouTube', label: 'YouTube', color: '#f87171', short: 'YT' }
+    ];
+
+    function normalizeSinglePlatform(raw) {
+      if (!raw) return null;
+      if (raw === 'Reels' || raw === 'IG Reels' || raw === 'Instagram') return 'Instagram';
+      if (raw === 'Shorts' || raw === 'YT Shorts' || raw === 'YouTube Shorts' || raw === 'YouTube') return 'YouTube';
+      if (raw === 'TikTok') return 'TikTok';
+      return null;
+    }
+
+    function getLogPlatforms(l) {
+      if (Array.isArray(l.platforms) && l.platforms.length > 0) {
+        const cleaned = Array.from(new Set(l.platforms.map(normalizeSinglePlatform).filter(Boolean)));
+        if (cleaned.length > 0) return cleaned;
+      }
+      const single = normalizeSinglePlatform(l.platform);
+      if (single) return [single];
+      const camp = state.campaigns.find((c) => c.id === l.campaignId);
+      if (camp && camp.platform) {
+        const cp = normalizeSinglePlatform(camp.platform);
+        if (cp) return [cp];
+      }
+      return ['TikTok'];
+    }
+
+    function getLogPlatform(l) {
+      return getLogPlatforms(l)[0];
+    }
+
+    let ui = {
+      metric: 'views',
+      mode: 'cumulative',
+      range: '14',
+      campaignFilter: 'all',
+      platformFilter: 'all',
+      accountPlatformFilter: 'all',
+      search: ''
+    };
+    let chartInstance = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-enter surface rounded px-3 py-2 text-xs font-mono shadow-sm pointer-events-auto';
+      el.style.borderColor = 'var(--border-strong)';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        icon.setAttribute('data-lucide', 'sun');
+        if (themeMeta) themeMeta.setAttribute('content', '#0b0c0d');
+      } else {
+        html.classList.remove('dark');
+        icon.setAttribute('data-lucide', 'moon');
+        if (themeMeta) themeMeta.setAttribute('content', '#f4f4f1');
+      }
+      lucide.createIcons();
+    }
+
+    function getScopedLogs() {
+      return state.logs.filter((l) => {
+        if (ui.campaignFilter !== 'all' && l.campaignId !== ui.campaignFilter) return false;
+        if (ui.platformFilter !== 'all' && !getLogPlatforms(l).includes(ui.platformFilter)) return false;
+        return true;
+      });
+    }
+
+    function getFilteredLogs() {
+      return getScopedLogs().filter((l) => {
+        if (ui.search.trim()) {
+          const q = ui.search.trim().toLowerCase();
+          const camp = state.campaigns.find((c) => c.id === l.campaignId);
+          const campName = camp ? camp.name.toLowerCase() : '';
+          const plat = getLogPlatforms(l).join(' ').toLowerCase();
+          const note = (l.note || '').toLowerCase();
+          if (!campName.includes(q) && !plat.includes(q) && !note.includes(q) && !l.date.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeStreaks(logs) {
+      const activeSet = new Set(logs.filter((l) => l.videos > 0 || l.views > 0 || l.cuan > 0).map((l) => l.date));
+      const sortedDates = Array.from(activeSet).sort();
+
+      // Current streak (allowing today or yesterday as latest active day)
+      let current = 0;
+      let status = 'PUTUS';
+      let cursor = null;
+      if (activeSet.has(TODAY)) {
+        cursor = TODAY;
+        status = 'AKTIF';
+      } else if (activeSet.has(addDays(TODAY, -1))) {
+        cursor = addDays(TODAY, -1);
+        status = 'LOG HARI INI';
+      } else if (activeSet.size === 0) {
+        status = 'BELUM MULAI';
+      }
+
+      if (cursor) {
+        while (activeSet.has(cursor)) {
+          current++;
+          cursor = addDays(cursor, -1);
+        }
+      }
+
+      // Best streak
+      let best = 0;
+      let run = 0;
+      for (let i = 0; i < sortedDates.length; i++) {
+        if (i > 0 && diffDays(sortedDates[i - 1], sortedDates[i]) === 1) {
+          run++;
+        } else {
+          run = 1;
+        }
+        if (run > best) best = run;
+      }
+
+      return { current, best, activeDays: activeSet.size, status, activeSet };
+    }
+
+    function renderHeader() {
+      const daysElapsed = Math.max(1, diffDays(state.startDate, TODAY) + 1);
+      document.getElementById('dayBadge').textContent = `DAY ${daysElapsed}`;
+      document.getElementById('startDateLabel').textContent = `Mulai: ${formatFullDate(state.startDate)}`;
+      document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemo);
+
+      const todayBadge = document.getElementById('todayStatusBadge');
+      const todayLog = state.logs.find((l) => l.date === TODAY);
+      if (todayLog) {
+        todayBadge.style.backgroundColor = 'var(--green-soft)';
+        todayBadge.style.color = 'var(--green)';
+        todayBadge.textContent = '✓ Hari ini tercatat';
+        todayBadge.title = 'Klik untuk edit log hari ini';
+        todayBadge.onclick = () => openLogModal(todayLog.id);
+      } else {
+        todayBadge.style.backgroundColor = 'var(--accent-soft)';
+        todayBadge.style.color = 'var(--accent)';
+        todayBadge.textContent = '• Belum log hari ini';
+        todayBadge.title = 'Klik untuk isi log hari ini';
+        todayBadge.onclick = () => openLogModal(null, TODAY);
+      }
+    }
+
+    function renderKPIs() {
+      const scopedLogs = getScopedLogs();
+
+      const streaks = computeStreaks(state.logs);
+      document.getElementById('kpiStreak').textContent = streaks.current;
+      document.getElementById('kpiBestStreak').textContent = streaks.best;
+      document.getElementById('kpiActiveDays').textContent = `${streaks.activeDays} hari aktif`;
+
+      const pill = document.getElementById('streakStatusPill');
+      pill.textContent = streaks.status;
+      if (streaks.status === 'AKTIF') {
+        pill.style.backgroundColor = 'var(--accent-soft)';
+        pill.style.color = 'var(--accent)';
+      } else if (streaks.status === 'LOG HARI INI') {
+        pill.style.backgroundColor = 'rgba(234,179,8,0.14)';
+        pill.style.color = '#eab308';
+      } else {
+        pill.style.backgroundColor = 'var(--surface-2)';
+        pill.style.color = 'var(--text-dim)';
+      }
+
+      const totalVideos = scopedLogs.reduce((s, l) => s + Number(l.videos || 0), 0);
+      const totalViews = scopedLogs.reduce((s, l) => s + Number(l.views || 0), 0);
+      const totalCuan = scopedLogs.reduce((s, l) => s + Number(l.cuan || 0), 0);
+      const activeDayCount = new Set(scopedLogs.map((l) => l.date)).size;
+      const todayVideos = scopedLogs.filter((l) => l.date === TODAY).reduce((s, l) => s + Number(l.videos || 0), 0);
+
+      const avgVideos = activeDayCount > 0 ? (totalVideos / activeDayCount).toFixed(1) : '0';
+      const avgViewsPerClip = totalVideos > 0 ? totalViews / totalVideos : 0;
+      const rpm = totalViews > 0 ? (totalCuan / totalViews) * 1000 : 0;
+      const cuanPerClip = totalVideos > 0 ? totalCuan / totalVideos : 0;
+
+      // Latest 7 days views gain
+      const cut7 = addDays(TODAY, -6);
+      const recent7Views = scopedLogs.filter((l) => l.date >= cut7).reduce((s, l) => s + Number(l.views || 0), 0);
+
+      document.getElementById('kpiVideos').textContent = totalVideos.toLocaleString('id-ID');
+      document.getElementById('kpiAvgVideos').textContent = avgVideos;
+      document.getElementById('kpiTodayVideos').textContent = `Hari ini: ${todayVideos}`;
+
+      document.getElementById('kpiViews').textContent = formatCompact(totalViews);
+      document.getElementById('kpiAvgViewsPerClip').textContent = formatCompact(avgViewsPerClip);
+      document.getElementById('kpiViewsTrend').textContent = `+${formatCompact(recent7Views)} (7h)`;
+
+      document.getElementById('kpiCuan').textContent = formatRp(totalCuan);
+      document.getElementById('kpiRpm').textContent = formatRp(rpm);
+      document.getElementById('kpiCuanPerClip').textContent = `${formatRpCompact(cuanPerClip)}/clip`;
+    }
+
+    function renderStreakMatrix() {
+      const grid = document.getElementById('streakGrid');
+      const tooltip = document.getElementById('heatTooltip');
+      const streaks = computeStreaks(state.logs);
+      const countEl = document.getElementById('matrixStreakCount');
+      const badgeEl = document.getElementById('matrixStreakBadge');
+      if (countEl) countEl.textContent = streaks.current;
+      if (badgeEl) {
+        if (streaks.current > 0) {
+          badgeEl.style.backgroundColor = 'var(--accent-soft)';
+          badgeEl.style.color = 'var(--accent)';
+        } else {
+          badgeEl.style.backgroundColor = 'var(--surface-2)';
+          badgeEl.style.color = 'var(--text-dim)';
+        }
+      }
+      grid.innerHTML = '';
+
+      // Aggregate by date across all logs
+      const byDate = {};
+      state.logs.forEach((l) => {
+        if (!byDate[l.date]) byDate[l.date] = { videos: 0, views: 0, cuan: 0 };
+        byDate[l.date].videos += Number(l.videos || 0);
+        byDate[l.date].views += Number(l.views || 0);
+        byDate[l.date].cuan += Number(l.cuan || 0);
+      });
+
+      // Align grid so end of last row covers TODAY (Monday-start 5 weeks = 35 cells)
+      const todayObj = new Date(TODAY + 'T12:00:00');
+      const dayOfWeek = (todayObj.getDay() + 6) % 7; // Mon=0..Sun=6
+      const endSunday = addDays(TODAY, 6 - dayOfWeek);
+      const startDate = addDays(endSunday, -34);
+
+      for (let i = 0; i < 35; i++) {
+        const dStr = addDays(startDate, i);
+        const entry = byDate[dStr];
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'heat-cell';
+        const isFuture = dStr > TODAY;
+
+        let level = 0;
+        if (entry && entry.videos > 0) {
+          if (entry.videos >= 4) level = 4;
+          else if (entry.videos === 3) level = 3;
+          else if (entry.videos === 2) level = 2;
+          else level = 1;
+        }
+
+        cell.style.backgroundColor = isFuture ? 'transparent' : `var(--heat-${level})`;
+        if (isFuture) {
+          cell.style.border = '1px dashed var(--border)';
+        } else if (dStr === TODAY) {
+          cell.style.outline = '1.5px solid var(--text)';
+        }
+
+        cell.addEventListener('mouseenter', () => {
+          if (isFuture) {
+            tooltip.textContent = `${formatShortDate(dStr)} · Belum lewat`;
+          } else if (entry) {
+            tooltip.textContent = `${formatShortDate(dStr)} · ${entry.videos} vid · ${formatCompact(entry.views)} views · ${formatRpCompact(entry.cuan)}`;
+          } else {
+            tooltip.textContent = `${formatShortDate(dStr)} · Tidak ada clip`;
+          }
+        });
+        cell.addEventListener('click', () => {
+          if (isFuture) return;
+          const existing = state.logs.find((l) => l.date === dStr);
+          if (existing) openLogModal(existing.id);
+          else openLogModal(null, dStr);
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderTargets() {
+      const monthPrefix = TODAY.slice(0, 7);
+      const monthLogs = state.logs.filter((l) => l.date.startsWith(monthPrefix));
+      const mCuan = monthLogs.reduce((s, l) => s + Number(l.cuan || 0), 0);
+      const mVideos = monthLogs.reduce((s, l) => s + Number(l.videos || 0), 0);
+
+      const tCuan = Math.max(1, Number(state.targetCuan || 1));
+      const tVideos = Math.max(1, Number(state.targetVideos || 1));
+
+      const cuanPct = Math.min(100, (mCuan / tCuan) * 100);
+      const vidPct = Math.min(100, (mVideos / tVideos) * 100);
+
+      document.getElementById('targetCuanText').textContent = `${formatRpCompact(mCuan)} / ${formatRpCompact(state.targetCuan)}`;
+      document.getElementById('targetCuanBar').style.width = `${cuanPct}%`;
+      document.getElementById('targetCuanPct').textContent = `${Math.round((mCuan / tCuan) * 100)}%`;
+      document.getElementById('targetCuanGap').textContent = mCuan >= state.targetCuan
+        ? 'Target tercapai!'
+        : `Sisa ${formatRpCompact(state.targetCuan - mCuan)}`;
+
+      document.getElementById('targetVideoText').textContent = `${mVideos} / ${state.targetVideos} clips`;
+      document.getElementById('targetVideoBar').style.width = `${vidPct}%`;
+      document.getElementById('targetVideoPct').textContent = `${Math.round((mVideos / tVideos) * 100)}%`;
+      document.getElementById('targetVideoGap').textContent = mVideos >= state.targetVideos
+        ? 'Target tercapai!'
+        : `Sisa ${state.targetVideos - mVideos} clips`;
+    }
+
+    function renderChart() {
+      const scopedLogs = getScopedLogs();
+
+      const emptyEl = document.getElementById('chartEmpty');
+      const canvas = document.getElementById('growthChart');
+
+      const byDate = {};
+      scopedLogs.forEach((l) => {
+        if (!byDate[l.date]) byDate[l.date] = { videos: 0, views: 0, cuan: 0 };
+        byDate[l.date].videos += Number(l.videos || 0);
+        byDate[l.date].views += Number(l.views || 0);
+        byDate[l.date].cuan += Number(l.cuan || 0);
+      });
+
+      const allDates = Object.keys(byDate).sort();
+      if (allDates.length === 0) {
+        emptyEl.classList.remove('hidden');
+        document.getElementById('chartStatTotal').textContent = '-';
+        document.getElementById('chartStatAvg').textContent = '-';
+        document.getElementById('chartStatPeak').textContent = '-';
+        document.getElementById('chartGrowthPill').textContent = '0%';
+        document.getElementById('readoutDate').textContent = '—';
+        document.getElementById('readoutMain').textContent = 'Belum ada data';
+        document.getElementById('readoutVid').textContent = '0 vid';
+        document.getElementById('readoutViews').textContent = '0 views';
+        document.getElementById('readoutCuan').textContent = 'Rp 0';
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      let startDate = allDates[0];
+      if (ui.range !== 'all') {
+        const days = parseInt(ui.range, 10);
+        startDate = addDays(TODAY, -(days - 1));
+      }
+
+      const endDate = allDates[allDates.length - 1] > TODAY ? allDates[allDates.length - 1] : TODAY;
+      const labels = [];
+      const rawSeries = [];
+      const dailySeries = [];
+      const dateKeys = [];
+
+      let running = 0;
+      if (ui.mode === 'cumulative') {
+        allDates.forEach((d) => {
+          if (d < startDate) {
+            running += byDate[d][ui.metric];
+          }
+        });
+      }
+      const baselineBefore = running;
+
+      const totalSpan = Math.max(0, diffDays(startDate, endDate));
+      let peakVal = -1;
+      let peakDate = null;
+      let rangeSum = 0;
+
+      for (let i = 0; i <= totalSpan; i++) {
+        const dStr = addDays(startDate, i);
+        const val = byDate[dStr] ? byDate[dStr][ui.metric] : 0;
+        dateKeys.push(dStr);
+        labels.push(formatShortDate(dStr));
+        dailySeries.push(val);
+        rangeSum += val;
+        if (val > peakVal) {
+          peakVal = val;
+          peakDate = dStr;
+        }
+        if (ui.mode === 'cumulative') {
+          running += val;
+          rawSeries.push(running);
+        } else {
+          rawSeries.push(val);
+        }
+      }
+
+      const fmtVal = (v) => {
+        if (ui.metric === 'cuan') return formatRpCompact(v);
+        if (ui.metric === 'views') return formatCompact(v);
+        return `${Math.round(v * 10) / 10} vid`;
+      };
+
+      const numDays = Math.max(1, totalSpan + 1);
+      document.getElementById('chartStatTotal').textContent = fmtVal(rangeSum);
+      document.getElementById('chartStatAvg').textContent = fmtVal(rangeSum / numDays);
+      document.getElementById('chartStatPeak').textContent = peakDate && peakVal > 0
+        ? `${fmtVal(peakVal)} (${formatShortDate(peakDate)})`
+        : '-';
+
+      const growthPill = document.getElementById('chartGrowthPill');
+      if (baselineBefore > 0) {
+        const pct = Math.round((rangeSum / baselineBefore) * 100);
+        growthPill.textContent = `+${pct}%`;
+      } else if (rangeSum > 0) {
+        growthPill.textContent = `+${fmtVal(rangeSum)}`;
+      } else {
+        growthPill.textContent = '0%';
+      }
+
+      const styles = getComputedStyle(document.documentElement);
+      const textDim = styles.getPropertyValue('--text-dim').trim();
+      const gridColor = styles.getPropertyValue('--grid-line').trim();
+      const surfaceColor = styles.getPropertyValue('--surface').trim();
+      const textColor = styles.getPropertyValue('--text').trim();
+      const isDark = document.documentElement.classList.contains('dark');
+
+      let strokeColor = styles.getPropertyValue('--accent').trim();
+      let gradTop = isDark ? 'rgba(255, 92, 10, 0.16)' : 'rgba(229, 77, 0, 0.12)';
+      let metricLabel = 'Views';
+
+      if (ui.metric === 'cuan') {
+        strokeColor = styles.getPropertyValue('--green').trim();
+        gradTop = isDark ? 'rgba(74, 222, 128, 0.15)' : 'rgba(22, 163, 74, 0.12)';
+        metricLabel = 'Cuan (Rp)';
+      } else if (ui.metric === 'videos') {
+        strokeColor = styles.getPropertyValue('--blue').trim();
+        gradTop = isDark ? 'rgba(96, 165, 250, 0.15)' : 'rgba(37, 99, 235, 0.12)';
+        metricLabel = 'Video';
+      }
+
+      const filterNotes = [];
+      if (ui.platformFilter !== 'all') filterNotes.push(ui.platformFilter);
+      if (ui.campaignFilter !== 'all') {
+        const c = state.campaigns.find((x) => x.id === ui.campaignFilter);
+        if (c) filterNotes.push(c.name);
+      }
+      document.getElementById('chartSubtitle').textContent =
+        `${ui.mode === 'cumulative' ? 'Kenaikan kumulatif' : 'Perolehan harian'} · ${metricLabel}` +
+        (filterNotes.length ? ` (${filterNotes.join(' · ')})` : '');
+
+      if (chartInstance) chartInstance.destroy();
+
+      const ctx = canvas.getContext('2d');
+      const isBar = ui.mode === 'daily';
+
+      const bgGradient = (context) => {
+        const chart = context.chart;
+        const { ctx: c, chartArea } = chart;
+        if (!chartArea) return gradTop;
+        const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+        g.addColorStop(0, gradTop);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        return g;
+      };
+
+      const peakIdx = dateKeys.indexOf(peakDate);
+
+      const updateReadout = (idx) => {
+        const dotEl = document.getElementById('readoutDot');
+        const dateEl = document.getElementById('readoutDate');
+        const mainEl = document.getElementById('readoutMain');
+        const vidEl = document.getElementById('readoutVid');
+        const viewsEl = document.getElementById('readoutViews');
+        const cuanEl = document.getElementById('readoutCuan');
+        if (!dateEl || idx == null || idx < 0 || idx >= dateKeys.length) return;
+        const dKey = dateKeys[idx];
+        const v = rawSeries[idx];
+        const day = byDate[dKey];
+        if (dotEl) dotEl.style.backgroundColor = strokeColor;
+        dateEl.textContent = formatFullDate(dKey);
+        if (ui.mode === 'cumulative') {
+          mainEl.textContent = ui.metric === 'cuan'
+            ? `Total ${formatRp(v)}`
+            : (ui.metric === 'views' ? `Total ${v.toLocaleString('id-ID')} views` : `Total ${v} clips`);
+        } else {
+          mainEl.textContent = ui.metric === 'cuan'
+            ? `${formatRp(v)}`
+            : (ui.metric === 'views' ? `${v.toLocaleString('id-ID')} views` : `${v} clips`);
+        }
+        if (day) {
+          vidEl.textContent = `${day.videos} vid`;
+          viewsEl.textContent = `${formatCompact(day.views)} views`;
+          cuanEl.textContent = formatRp(day.cuan);
+        } else {
+          vidEl.textContent = '0 vid';
+          viewsEl.textContent = '0 views';
+          cuanEl.textContent = 'Rp 0';
+        }
+      };
+
+      // Pre-fill readout bar with the latest date in range
+      updateReadout(dateKeys.length - 1);
+
+      const crosshairPlugin = {
+        id: 'verticalCrosshair',
+        afterDraw(chart) {
+          const active = chart.tooltip && chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
+          if (!active || !active.length) return;
+          const x = active[0].element.x;
+          const { top, bottom } = chart.chartArea;
+          const c = chart.ctx;
+          c.save();
+          c.beginPath();
+          c.setLineDash([3, 3]);
+          c.moveTo(x, top);
+          c.lineTo(x, bottom);
+          c.lineWidth = 1;
+          c.strokeStyle = strokeColor;
+          c.globalAlpha = 0.55;
+          c.stroke();
+          c.restore();
+        }
+      };
+
+      chartInstance = new Chart(ctx, {
+        type: isBar ? 'bar' : 'line',
+        plugins: [crosshairPlugin],
+        data: {
+          labels,
+          datasets: [{
+            label: metricLabel,
+            data: rawSeries,
+            borderColor: strokeColor,
+            backgroundColor: isBar ? (cCtx) => (cCtx.dataIndex === peakIdx ? strokeColor : gradTop.replace(/0\.\d+\)/, '0.72)')) : bgGradient,
+            borderWidth: isBar ? 0 : 2,
+            borderRadius: isBar ? { topLeft: 4, topRight: 4 } : 0,
+            maxBarThickness: 28,
+            fill: !isBar,
+            tension: 0.25,
+            pointRadius: 0,
+            pointHitRadius: 16,
+            pointHoverRadius: 4.5,
+            pointBackgroundColor: strokeColor,
+            pointHoverBackgroundColor: strokeColor,
+            pointBorderColor: surfaceColor,
+            pointBorderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 6, right: 6, left: 0, bottom: 0 } },
+          interaction: { mode: 'index', intersect: false },
+          onHover(event, elements) {
+            if (elements && elements.length) {
+              updateReadout(elements[0].index);
+            }
+          },
+          onClick(event, elements) {
+            if (elements && elements.length) {
+              updateReadout(elements[0].index);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: false,
+              external(context) {
+                const tm = context.tooltip;
+                if (tm && tm.dataPoints && tm.dataPoints.length) {
+                  updateReadout(tm.dataPoints[0].dataIndex);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: textDim,
+                font: { family: 'JetBrains Mono, monospace', size: 10 },
+                maxRotation: 0,
+                autoSkip: true,
+                maxTicksLimit: 7
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: gridColor,
+                borderDash: [3, 3]
+              },
+              border: { display: false },
+              ticks: {
+                color: textDim,
+                font: { family: 'JetBrains Mono, monospace', size: 10 },
+                maxTicksLimit: 5,
+                padding: 6,
+                callback(val) {
+                  if (ui.metric === 'cuan') return formatRpCompact(val);
+                  return formatCompact(val);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderPlatforms() {
+      const grid = document.getElementById('platformStatsGrid');
+      const clearBtn = document.getElementById('clearPlatformFilterBtn');
+      const select = document.getElementById('platformFilterSelect');
+
+      clearBtn.classList.toggle('hidden', ui.platformFilter === 'all');
+      select.value = ui.platformFilter;
+
+      const campScopedLogs = ui.campaignFilter === 'all'
+        ? state.logs
+        : state.logs.filter((l) => l.campaignId === ui.campaignFilter);
+
+      const grandTotalVideos = campScopedLogs.reduce((s, l) => s + Number(l.videos || 0), 0);
+
+      grid.innerHTML = '';
+      PLATFORMS.forEach((p) => {
+        const pLogs = campScopedLogs.filter((l) => getLogPlatforms(l).includes(p.id));
+        const vids = pLogs.reduce((s, l) => s + Number(l.videos || 0), 0);
+        const views = pLogs.reduce((s, l) => s + Number(l.views || 0), 0);
+        const cuan = pLogs.reduce((s, l) => s + Number(l.cuan || 0), 0);
+        const share = grandTotalVideos > 0 ? Math.round((vids / grandTotalVideos) * 100) : 0;
+        const isSelected = ui.platformFilter === p.id;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left rounded-md p-3 transition-colors flex flex-col gap-2 w-full';
+        card.style.backgroundColor = isSelected ? 'var(--accent-soft)' : 'var(--surface-2)';
+        card.style.border = `1px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${p.color};"></span>
+              <span class="text-xs font-semibold truncate">${p.label}</span>
+            </div>
+            <span class="text-[10px] font-mono tabular" style="color: var(--text-dim);">${share}%</span>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-xl font-bold font-mono tabular leading-none">${vids}</span>
+            <span class="text-[11px] font-mono" style="color: var(--text-muted);">video</span>
+          </div>
+          <div class="h-1 rounded-sm overflow-hidden w-full" style="background-color: var(--border);">
+            <div class="h-full" style="width: ${share}%; background-color: ${p.color};"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono tabular w-full" style="color: var(--text-dim);">
+            <span>${formatCompact(views)} views</span>
+            <span style="color: var(--green);">${formatRpCompact(cuan)}</span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          ui.platformFilter = ui.platformFilter === p.id ? 'all' : p.id;
+          renderAll();
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function getAccountActivePlatforms(acc) {
+      if (Array.isArray(acc.activePlatforms)) {
+        return acc.activePlatforms.filter((pid) => PLATFORMS.some((p) => p.id === pid));
+      }
+      return PLATFORMS.map((p) => p.id);
+    }
+
+    function renderAccounts() {
+      const grid = document.getElementById('accountsGrid');
+      const totalPill = document.getElementById('accountsGrandTotalPill');
+      if (!grid || !totalPill) return;
+
+      const accounts = Array.isArray(state.accounts) ? state.accounts : [];
+      const activePlat = ui.accountPlatformFilter;
+
+      let grandTotal = 0;
+      accounts.forEach((acc) => {
+        const v = acc.views || {};
+        const act = getAccountActivePlatforms(acc);
+        if (activePlat === 'all') {
+          act.forEach((pid) => { grandTotal += Number(v[pid] || 0); });
+        } else if (act.includes(activePlat)) {
+          grandTotal += Number(v[activePlat] || 0);
+        }
+      });
+      totalPill.textContent = `${formatCompact(grandTotal)} views` + (activePlat !== 'all' ? ` · ${activePlat}` : '');
+
+      grid.innerHTML = '';
+      if (accounts.length === 0) {
+        grid.innerHTML = '<p class="text-xs font-mono col-span-full" style="color: var(--text-dim);">Belum ada akun. Klik <strong>+ Akun</strong> untuk menambah.</p>';
+        return;
+      }
+
+      accounts.forEach((acc) => {
+        const act = getAccountActivePlatforms(acc);
+        const v = {
+          TikTok: Number((acc.views && acc.views.TikTok) || 0),
+          Instagram: Number((acc.views && acc.views.Instagram) || 0),
+          YouTube: Number((acc.views && acc.views.YouTube) || 0)
+        };
+        const accAllTotal = act.reduce((sum, pid) => sum + (v[pid] || 0), 0);
+        const isActiveOnFilter = activePlat === 'all' || act.includes(activePlat);
+        const shownTotal = activePlat === 'all' ? accAllTotal : (isActiveOnFilter ? v[activePlat] : 0);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-md p-3.5 surface-2 flex flex-col gap-3';
+        if (!isActiveOnFilter) card.style.opacity = '0.55';
+
+        const visiblePlats = activePlat === 'all'
+          ? PLATFORMS.filter((p) => act.includes(p.id))
+          : PLATFORMS.filter((p) => p.id === activePlat && act.includes(p.id));
+
+        const rowsHtml = visiblePlats.length > 0
+          ? visiblePlats.map((p) => {
+              const val = v[p.id] || 0;
+              const pct = accAllTotal > 0 ? Math.round((val / accAllTotal) * 100) : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px] font-mono tabular">
+                    <span class="inline-flex items-center gap-1.5" style="color: var(--text-muted);">
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${p.color};"></span>
+                      <span>${p.label}</span>
+                    </span>
+                    <span class="font-semibold">${val.toLocaleString('id-ID')} <span style="color: var(--text-dim);">(${pct}%)</span></span>
+                  </div>
+                  <div class="h-1.5 rounded-sm overflow-hidden" style="background-color: var(--border);">
+                    <div class="h-full transition-all duration-300" style="width: ${pct}%; background-color: ${p.color};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<p class="text-[11px] font-mono" style="color: var(--text-dim);">${activePlat === 'all' ? 'Belum ada platform aktif.' : 'Tidak aktif di ' + activePlat + '.'}</p>`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold truncate">${escapeHtml(acc.name)}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded surface" style="color: var(--text-muted);">${escapeHtml(acc.niche)}</span>
+              </div>
+            </div>
+            <button type="button" class="edit-acc-btn p-1 rounded hover:opacity-80 shrink-0" data-acc-id="${acc.id}" title="Edit akun & views" style="color: var(--text-dim);">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-2xl font-bold font-mono tabular leading-none">${formatCompact(shownTotal)}</span>
+            <span class="text-[11px] font-mono" style="color: var(--text-dim);">views ${activePlat === 'all' ? 'total' : 'di ' + activePlat}</span>
+          </div>
+          <div class="space-y-2 pt-1 hairline-t">
+            ${rowsHtml}
+          </div>
+        `;
+
+        card.querySelector('.edit-acc-btn').addEventListener('click', () => openAccountModal(acc.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCampaigns() {
+      const container = document.getElementById('campaignList');
+      const selectFilter = document.getElementById('campaignFilterSelect');
+      const datalist = document.getElementById('campaignDatalist');
+      const clearBtn = document.getElementById('clearFilterBtn');
+
+      clearBtn.classList.toggle('hidden', ui.campaignFilter === 'all');
+
+      // Populate filter select and free-text datalist suggestions
+      selectFilter.innerHTML = '<option value="all">Semua Campaign</option>';
+      if (datalist) datalist.innerHTML = '';
+      state.campaigns.forEach((c) => {
+        const opt1 = document.createElement('option');
+        opt1.value = c.id;
+        opt1.textContent = c.name;
+        if (ui.campaignFilter === c.id) opt1.selected = true;
+        selectFilter.appendChild(opt1);
+
+        if (datalist) {
+          const opt2 = document.createElement('option');
+          opt2.value = c.name;
+          datalist.appendChild(opt2);
+        }
+      });
+
+      container.innerHTML = '';
+      if (state.campaigns.length === 0) {
+        container.innerHTML = '<p class="text-xs font-mono col-span-full" style="color: var(--text-dim);">Belum ada campaign. Klik + Campaign untuk menambah.</p>';
+        return;
+      }
+
+      state.campaigns.forEach((c) => {
+        const cLogs = state.logs.filter((l) => l.campaignId === c.id);
+        const vids = cLogs.reduce((s, l) => s + Number(l.videos || 0), 0);
+        const views = cLogs.reduce((s, l) => s + Number(l.views || 0), 0);
+        const cuan = cLogs.reduce((s, l) => s + Number(l.cuan || 0), 0);
+        const isSelected = ui.campaignFilter === c.id;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-md p-3 cursor-pointer transition-colors flex flex-col gap-2';
+        card.style.backgroundColor = isSelected ? 'var(--accent-soft)' : 'var(--surface-2)';
+        card.style.border = `1px solid ${isSelected ? 'var(--accent)' : 'var(--border)'}`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[10px] font-mono" style="color: var(--text-dim);">${escapeHtml(c.platform)} · ${c.rateType === 'video' ? formatRp(c.rpm) + '/video' : 'RPM ' + formatRp(c.rpm)}</div>
+            </div>
+            <button type="button" class="edit-camp-btn p-1 rounded hover:opacity-80 shrink-0" data-camp-id="${c.id}" title="Edit campaign" style="color: var(--text-dim);">
+              <i data-lucide="pencil" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 pt-1 text-[11px] font-mono tabular hairline-t">
+            <div>
+              <div class="text-[9px] uppercase" style="color: var(--text-dim);">Vid</div>
+              <div class="font-semibold">${vids}</div>
+            </div>
+            <div>
+              <div class="text-[9px] uppercase" style="color: var(--text-dim);">Views</div>
+              <div class="font-semibold">${formatCompact(views)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] uppercase" style="color: var(--text-dim);">Cuan</div>
+              <div class="font-semibold" style="color: var(--green);">${formatRpCompact(cuan)}</div>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.edit-camp-btn')) return;
+          ui.campaignFilter = ui.campaignFilter === c.id ? 'all' : c.id;
+          renderAll();
+        });
+
+        card.querySelector('.edit-camp-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCampaignModal(c.id);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById('logTableBody');
+      const emptyEl = document.getElementById('tableEmpty');
+      const filtered = getFilteredLogs().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+      document.getElementById('logCountBadge').textContent = filtered.length;
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      filtered.forEach((l) => {
+        const camp = state.campaigns.find((c) => c.id === l.campaignId);
+        const platIds = getLogPlatforms(l);
+        const platBadgesHtml = platIds.map((pid) => {
+          const pm = PLATFORMS.find((p) => p.id === pid) || PLATFORMS[0];
+          return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded surface-2 text-[10px]">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${pm.color};"></span>
+            <span>${escapeHtml(pm.label)}</span>
+          </span>`;
+        }).join('');
+        const rpm = l.views > 0 ? (l.cuan / l.views) * 1000 : 0;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:opacity-95 transition-colors';
+        tr.style.borderColor = 'var(--border)';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 whitespace-nowrap font-medium">${formatShortDate(l.date)} <span class="text-[10px]" style="color: var(--text-dim);">${l.date.slice(0, 4)}</span></td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="inline-flex items-center gap-1 flex-wrap">${platBadgesHtml}</div>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="px-1.5 py-0.5 rounded text-[11px] surface-2">${escapeHtml(camp ? camp.name : 'Tanpa Campaign')}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right tabular">${l.videos}</td>
+          <td class="py-2.5 px-3 text-right tabular">${Number(l.views).toLocaleString('id-ID')}</td>
+          <td class="py-2.5 px-3 text-right tabular font-semibold" style="color: var(--green);">${formatRp(l.cuan)}</td>
+          <td class="py-2.5 px-3 text-right tabular" style="color: var(--text-muted);">${formatRpCompact(rpm)}</td>
+          <td class="py-2.5 px-3 max-w-[200px] truncate font-sans" style="color: var(--text-muted);" title="${escapeHtml(l.note || '')}">${escapeHtml(l.note || '—')}</td>
+          <td class="py-2.5 px-4 text-right whitespace-nowrap">
+            <button type="button" class="edit-log-btn p-1 rounded hover:underline mr-1" data-id="${l.id}" style="color: var(--text-muted);" title="Edit">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 inline"></i>
+            </button>
+            <button type="button" class="del-log-btn p-1 rounded hover:opacity-80" data-id="${l.id}" style="color: #ef4444;" title="Hapus">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
+            </button>
+          </td>
+        `;
+
+        tr.querySelector('.edit-log-btn').addEventListener('click', () => openLogModal(l.id));
+        tr.querySelector('.del-log-btn').addEventListener('click', () => {
+          state.logs = state.logs.filter((x) => x.id !== l.id);
+          saveState();
+          renderAll();
+          showToast('Log dihapus');
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderHeader();
+      renderKPIs();
+      renderStreakMatrix();
+      renderTargets();
+      renderPlatforms();
+      renderAccounts();
+      renderCampaigns();
+      renderLogTable();
+      renderChart();
+      lucide.createIcons();
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let dupMatchedLogId = null;
+
+    function checkDuplicateDate() {
+      const warnBox = document.getElementById('dupDateWarning');
+      const detailEl = document.getElementById('dupDateDetail');
+      const submitBtn = document.getElementById('saveLogSubmitBtn');
+      const currentId = document.getElementById('logId').value;
+      const chosenDate = document.getElementById('logDate').value;
+      const chosenCampName = document.getElementById('logCampaign').value.trim().toLowerCase();
+
+      if (!chosenDate || !chosenCampName) {
+        warnBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        dupMatchedLogId = null;
+        return false;
+      }
+
+      const conflict = state.logs.find((l) => {
+        if (l.id === currentId || l.date !== chosenDate) return false;
+        const c = state.campaigns.find((x) => x.id === l.campaignId);
+        const existingCampName = c ? c.name.trim().toLowerCase() : '';
+        return existingCampName === chosenCampName;
+      });
+
+      if (conflict) {
+        const cObj = state.campaigns.find((x) => x.id === conflict.campaignId);
+        dupMatchedLogId = conflict.id;
+        detailEl.textContent = `${cObj ? cObj.name : 'Campaign'} · ${formatFullDate(conflict.date)} · ${conflict.videos} vid · ${formatCompact(conflict.views)} views · ${formatRp(conflict.cuan)}`;
+        warnBox.classList.remove('hidden');
+        submitBtn.disabled = true;
+        lucide.createIcons();
+        return true;
+      }
+
+      dupMatchedLogId = null;
+      warnBox.classList.add('hidden');
+      submitBtn.disabled = false;
+      return false;
+    }
+
+    function syncPlatformPills() {
+      const checks = document.querySelectorAll('input[name="logPlatforms"]');
+      let count = 0;
+      checks.forEach((chk) => {
+        const label = chk.closest('.plat-check-pill');
+        if (chk.checked) {
+          count++;
+          label.style.backgroundColor = 'var(--accent-soft)';
+          label.style.borderColor = 'var(--accent)';
+          label.style.color = 'var(--text)';
+        } else {
+          label.style.backgroundColor = 'var(--surface-2)';
+          label.style.borderColor = 'var(--border)';
+          label.style.color = 'var(--text-muted)';
+        }
+      });
+      const hint = document.getElementById('logPlatformHint');
+      if (hint) hint.textContent = `${count} dipilih`;
+    }
+
+    function setSelectedLogPlatforms(arr) {
+      const set = new Set(arr && arr.length ? arr : ['TikTok']);
+      document.querySelectorAll('input[name="logPlatforms"]').forEach((chk) => {
+        chk.checked = set.has(chk.value);
+      });
+      syncPlatformPills();
+    }
+
+    function getSelectedLogPlatforms() {
+      const res = [];
+      document.querySelectorAll('input[name="logPlatforms"]').forEach((chk) => {
+        if (chk.checked) res.push(chk.value);
+      });
+      return res;
+    }
+
+    function openLogModal(editId = null, presetDate = null) {
+      if (state.campaigns.length === 0) {
+        state.campaigns.push({ id: 'c_' + Date.now(), name: 'Campaign Utama', rpm: 3000, platform: 'TikTok' });
+        saveState();
+        renderCampaigns();
+      }
+      const title = document.getElementById('logModalTitle');
+      const idEl = document.getElementById('logId');
+      const dateEl = document.getElementById('logDate');
+      const campEl = document.getElementById('logCampaign');
+      const vidEl = document.getElementById('logVideos');
+      const viewEl = document.getElementById('logViews');
+      const cuanEl = document.getElementById('logCuan');
+      const noteEl = document.getElementById('logNote');
+
+      if (editId) {
+        const log = state.logs.find((l) => l.id === editId);
+        if (!log) return;
+        title.textContent = 'Edit Log Clip';
+        idEl.value = log.id;
+        dateEl.value = log.date;
+        const foundCamp = state.campaigns.find((c) => c.id === log.campaignId);
+        campEl.value = foundCamp ? foundCamp.name : '';
+        setSelectedLogPlatforms(getLogPlatforms(log));
+        vidEl.value = log.videos;
+        viewEl.value = log.views;
+        cuanEl.value = log.cuan;
+        noteEl.value = log.note || '';
+      } else {
+        title.textContent = 'Log Clip Baru';
+        idEl.value = '';
+        dateEl.value = presetDate || TODAY;
+        if (ui.campaignFilter !== 'all') {
+          const fc = state.campaigns.find((c) => c.id === ui.campaignFilter);
+          campEl.value = fc ? fc.name : '';
+        } else {
+          campEl.value = '';
+        }
+        if (ui.platformFilter !== 'all') setSelectedLogPlatforms([ui.platformFilter]);
+        else {
+          const selCamp = state.campaigns.find((c) => c.name.toLowerCase() === campEl.value.trim().toLowerCase());
+          const norm = selCamp ? normalizeSinglePlatform(selCamp.platform) : null;
+          setSelectedLogPlatforms([norm || 'TikTok']);
+        }
+        vidEl.value = '';
+        viewEl.value = '';
+        cuanEl.value = '';
+        noteEl.value = '';
+      }
+      dateEl.max = TODAY;
+      checkDuplicateDate();
+      openModal('logModal');
+    }
+
+    let accModalDraftPlats = [];
+    let accModalDraftViews = { TikTok: 0, Instagram: 0, YouTube: 0 };
+
+    function renderAccountPlatformsEditor() {
+      const listEl = document.getElementById('accPlatformsEditor');
+      const addRow = document.getElementById('accAddPlatformRow');
+      const addBtns = document.getElementById('accAddPlatformBtns');
+      if (!listEl || !addRow || !addBtns) return;
+
+      listEl.innerHTML = '';
+      if (accModalDraftPlats.length === 0) {
+        listEl.innerHTML = '<p class="text-[11px] font-mono py-1" style="color: var(--text-dim);">Belum ada platform dipilih. Tambah di bawah.</p>';
+      } else {
+        accModalDraftPlats.forEach((pid) => {
+          const pMeta = PLATFORMS.find((p) => p.id === pid);
+          if (!pMeta) return;
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2';
+          row.innerHTML = `
+            <span class="inline-flex items-center gap-1.5 font-mono w-24 shrink-0 text-xs">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${pMeta.color};"></span>${pMeta.label}
+            </span>
+            <input type="number" min="0" step="1" data-draft-plat="${pid}" value="${Number(accModalDraftViews[pid] || 0)}" placeholder="0" class="w-full rounded px-2.5 py-1.5 font-mono tabular text-right text-xs" />
+            <button type="button" class="remove-acc-plat-btn p-1.5 rounded border hover:opacity-80 shrink-0" data-remove-plat="${pid}" title="Hapus ${pMeta.label} dari akun ini" style="color: #ef4444; border-color: rgba(239,68,68,0.35);">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          `;
+          row.querySelector('input').addEventListener('input', (e) => {
+            accModalDraftViews[pid] = Math.max(0, parseInt(e.target.value, 10) || 0);
+          });
+          row.querySelector('.remove-acc-plat-btn').addEventListener('click', () => {
+            accModalDraftPlats = accModalDraftPlats.filter((x) => x !== pid);
+            renderAccountPlatformsEditor();
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      const missing = PLATFORMS.filter((p) => !accModalDraftPlats.includes(p.id));
+      addBtns.innerHTML = '';
+      if (missing.length === 0) {
+        addRow.classList.add('hidden');
+      } else {
+        addRow.classList.remove('hidden');
+        missing.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-ghost rounded px-2 py-1 text-[11px] font-mono inline-flex items-center gap-1';
+          btn.innerHTML = `<i data-lucide="plus" class="w-3 h-3"></i><span class="w-1.5 h-1.5 rounded-full" style="background-color: ${p.color};"></span><span>${p.label}</span>`;
+          btn.addEventListener('click', () => {
+            accModalDraftPlats.push(p.id);
+            renderAccountPlatformsEditor();
+          });
+          addBtns.appendChild(btn);
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function openAccountModal(editId = null) {
+      const titleEl = document.getElementById('accountModalTitle');
+      const idEl = document.getElementById('accId');
+      const nameEl = document.getElementById('accName');
+      const nicheEl = document.getElementById('accNiche');
+      const delBtn = document.getElementById('deleteAccBtn');
+
+      if (editId) {
+        const acc = (state.accounts || []).find((a) => a.id === editId);
+        if (!acc) return;
+        titleEl.textContent = 'Edit Akun & Views';
+        idEl.value = acc.id;
+        nameEl.value = acc.name;
+        nicheEl.value = acc.niche;
+        accModalDraftPlats = [...getAccountActivePlatforms(acc)];
+        accModalDraftViews = {
+          TikTok: Number((acc.views && acc.views.TikTok) || 0),
+          Instagram: Number((acc.views && acc.views.Instagram) || 0),
+          YouTube: Number((acc.views && acc.views.YouTube) || 0)
+        };
+        delBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'Tambah Akun Baru';
+        idEl.value = '';
+        nameEl.value = '';
+        nicheEl.value = '';
+        accModalDraftPlats = ['TikTok', 'Instagram'];
+        accModalDraftViews = { TikTok: 0, Instagram: 0, YouTube: 0 };
+        delBtn.classList.add('hidden');
+      }
+      renderAccountPlatformsEditor();
+      openModal('accountModal');
+    }
+
+    function syncCampRateLabel() {
+      const type = document.getElementById('campRateType').value;
+      const lbl = document.getElementById('campRpmLabel');
+      const inp = document.getElementById('campRpm');
+      if (type === 'video') {
+        lbl.textContent = 'Rate per Video (Rp)';
+        inp.placeholder = 'cth: 15000';
+      } else {
+        lbl.textContent = 'Rate RPM (Rp / 1K views)';
+        inp.placeholder = 'cth: 3000';
+      }
+    }
+
+    function openCampaignModal(editId = null) {
+      const idEl = document.getElementById('campId');
+      const nameEl = document.getElementById('campName');
+      const typeEl = document.getElementById('campRateType');
+      const rpmEl = document.getElementById('campRpm');
+      const platEl = document.getElementById('campPlatform');
+      const delBtn = document.getElementById('deleteCampBtn');
+
+      if (editId) {
+        const camp = state.campaigns.find((c) => c.id === editId);
+        if (!camp) return;
+        idEl.value = camp.id;
+        nameEl.value = camp.name;
+        typeEl.value = camp.rateType === 'video' ? 'video' : 'views';
+        rpmEl.value = camp.rpm;
+        platEl.value = camp.platform;
+        delBtn.classList.remove('hidden');
+      } else {
+        idEl.value = '';
+        nameEl.value = '';
+        typeEl.value = 'views';
+        rpmEl.value = 3000;
+        platEl.value = 'TikTok';
+        delBtn.classList.add('hidden');
+      }
+      syncCampRateLabel();
+      openModal('campaignModal');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingStartDate').value = state.startDate;
+      document.getElementById('settingTargetCuan').value = state.targetCuan;
+      document.getElementById('settingTargetVideos').value = state.targetVideos;
+      openModal('settingsModal');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Bindings
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+    });
+
+    ['logModal', 'campaignModal', 'accountModal', 'settingsModal', 'backupModal'].forEach((mid) => {
+      document.getElementById(mid).addEventListener('click', (e) => {
+        if (e.target.id === mid) closeModal(mid);
+      });
+    });
+
+    document.getElementById('openLogModalBtn').addEventListener('click', () => openLogModal());
+    document.getElementById('openCampaignModalBtn').addEventListener('click', () => openCampaignModal());
+    document.getElementById('openAccountModalBtn').addEventListener('click', () => openAccountModal());
+
+    document.querySelectorAll('[data-acc-plat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-acc-plat]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ui.accountPlatformFilter = btn.dataset.accPlat;
+        renderAccounts();
+        lucide.createIcons();
+      });
+    });
+
+    document.getElementById('accountForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.accounts)) state.accounts = [];
+      const id = document.getElementById('accId').value;
+      if (accModalDraftPlats.length === 0) {
+        showToast('Tambahkan minimal 1 platform untuk akun ini.');
+        return;
+      }
+      const acc = {
+        id: id || ('acc_' + Date.now()),
+        name: document.getElementById('accName').value.trim(),
+        niche: document.getElementById('accNiche').value.trim(),
+        activePlatforms: [...accModalDraftPlats],
+        views: {
+          TikTok: accModalDraftPlats.includes('TikTok') ? Number(accModalDraftViews.TikTok || 0) : 0,
+          Instagram: accModalDraftPlats.includes('Instagram') ? Number(accModalDraftViews.Instagram || 0) : 0,
+          YouTube: accModalDraftPlats.includes('YouTube') ? Number(accModalDraftViews.YouTube || 0) : 0
+        }
+      };
+      if (id) {
+        const idx = state.accounts.findIndex((a) => a.id === id);
+        if (idx !== -1) state.accounts[idx] = acc;
+        showToast('Views akun diperbarui');
+      } else {
+        state.accounts.push(acc);
+        showToast('Akun baru ditambahkan');
+      }
+      saveState();
+      closeModal('accountModal');
+      renderAccounts();
+      lucide.createIcons();
+    });
+
+    document.getElementById('deleteAccBtn').addEventListener('click', () => {
+      const id = document.getElementById('accId').value;
+      state.accounts = (state.accounts || []).filter((a) => a.id !== id);
+      saveState();
+      closeModal('accountModal');
+      renderAccounts();
+      lucide.createIcons();
+      showToast('Akun dihapus');
+    });
+    document.getElementById('editStartDateBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('editTargetBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('backupBtn').addEventListener('click', () => {
+      document.getElementById('confirmWipeBox').classList.add('hidden');
+      openModal('backupModal');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
+      const btn = document.getElementById('themeToggleBtn');
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX || (rect.left + rect.width / 2);
+      const y = e.clientY || (rect.top + rect.height / 2);
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const performSwitch = () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        renderAll();
+        const iconEl = document.getElementById('themeIcon');
+        if (iconEl) {
+          iconEl.classList.remove('theme-icon-animate');
+          void iconEl.offsetWidth;
+          iconEl.classList.add('theme-icon-animate');
+        }
+      };
+
+      if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const transition = document.startViewTransition(performSwitch);
+        transition.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`
+              ]
+            },
+            {
+              duration: 460,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+        }).catch(() => {});
+      } else {
+        performSwitch();
+      }
+    });
+
+    document.getElementById('clearDemoBtn').addEventListener('click', () => {
+      state = buildEmptyState();
+      ui.campaignFilter = 'all';
+      ui.platformFilter = 'all';
+      saveState();
+      renderAll();
+      showToast('Siap mulai dari nol! Log hari pertamamu.');
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      ui.campaignFilter = 'all';
+      renderAll();
+    });
+
+    document.getElementById('clearPlatformFilterBtn').addEventListener('click', () => {
+      ui.platformFilter = 'all';
+      renderAll();
+    });
+
+    document.getElementById('platformFilterSelect').addEventListener('change', (e) => {
+      ui.platformFilter = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('campaignFilterSelect').addEventListener('change', (e) => {
+      ui.campaignFilter = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      ui.search = e.target.value;
+      renderLogTable();
+      lucide.createIcons();
+    });
+
+    // Segmented Chart Controls
+    document.querySelectorAll('[data-metric]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-metric]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ui.metric = btn.dataset.metric;
+        renderChart();
+      });
+    });
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ui.mode = btn.dataset.mode;
+        renderChart();
+      });
+    });
+    document.querySelectorAll('[data-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-range]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ui.range = btn.dataset.range;
+        renderChart();
+      });
+    });
+
+    // Auto RPM Calculator in Log Form
+    document.getElementById('calcRpmBtn').addEventListener('click', () => {
+      const campName = document.getElementById('logCampaign').value.trim().toLowerCase();
+      const views = Number(document.getElementById('logViews').value || 0);
+      const videos = Number(document.getElementById('logVideos').value || 0);
+      const camp = state.campaigns.find((c) => c.name.toLowerCase() === campName);
+      if (!camp) {
+        showToast('Campaign baru belum punya rate — isi manual atau atur di kartu Campaign');
+        return;
+      }
+      if (camp.rateType === 'video') {
+        const est = Math.round(videos * camp.rpm);
+        document.getElementById('logCuan').value = est;
+        showToast(`Estimasi: ${formatRp(est)} (${videos} vid × ${formatRp(camp.rpm)})`);
+      } else {
+        const est = Math.round((views / 1000) * camp.rpm);
+        document.getElementById('logCuan').value = est;
+        showToast(`Estimasi: ${formatRp(est)} (${formatCompact(views)} views)`);
+      }
+    });
+
+    document.querySelectorAll('input[name="logPlatforms"]').forEach((chk) => {
+      chk.addEventListener('change', syncPlatformPills);
+    });
+    document.getElementById('logDate').addEventListener('change', checkDuplicateDate);
+    document.getElementById('logDate').addEventListener('input', checkDuplicateDate);
+    document.getElementById('logCampaign').addEventListener('input', checkDuplicateDate);
+    document.getElementById('logCampaign').addEventListener('change', checkDuplicateDate);
+    document.getElementById('switchToEditDupBtn').addEventListener('click', () => {
+      if (dupMatchedLogId) openLogModal(dupMatchedLogId);
+    });
+
+    document.getElementById('logForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (checkDuplicateDate()) {
+        showToast('Campaign ini di tanggal tersebut sudah diisi — edit catatan lama atau ganti campaign.');
+        return;
+      }
+      const id = document.getElementById('logId').value;
+      const campNameInput = document.getElementById('logCampaign').value.trim();
+      const videosVal = Math.max(0, parseInt(document.getElementById('logVideos').value, 10) || 0);
+      const viewsVal = Math.max(0, parseInt(document.getElementById('logViews').value, 10) || 0);
+      const cuanVal = Math.max(0, parseInt(document.getElementById('logCuan').value, 10) || 0);
+      const selectedPlats = getSelectedLogPlatforms();
+      if (selectedPlats.length === 0) {
+        showToast('Pilih minimal 1 platform upload dulu.');
+        return;
+      }
+
+      let matchedCamp = state.campaigns.find((c) => c.name.toLowerCase() === campNameInput.toLowerCase());
+      if (!matchedCamp) {
+        const impliedRpm = viewsVal > 0 ? Math.round((cuanVal / viewsVal) * 1000) : 0;
+        matchedCamp = {
+          id: 'c_' + Date.now(),
+          name: campNameInput || 'Tanpa Nama',
+          rpm: impliedRpm,
+          platform: selectedPlats.length > 1 ? 'Multi' : selectedPlats[0]
+        };
+        state.campaigns.push(matchedCamp);
+      }
+
+      const entry = {
+        id: id || ('log_' + Date.now()),
+        date: document.getElementById('logDate').value,
+        campaignId: matchedCamp.id,
+        platform: selectedPlats[0],
+        platforms: selectedPlats,
+        videos: videosVal,
+        views: viewsVal,
+        cuan: cuanVal,
+        note: document.getElementById('logNote').value.trim()
+      };
+      if (state.isDemo) {
+        state.isDemo = false;
+      }
+      if (id) {
+        const idx = state.logs.findIndex((l) => l.id === id);
+        if (idx !== -1) state.logs[idx] = entry;
+        showToast('Log diperbarui');
+      } else {
+        state.logs.push(entry);
+        if (entry.date < state.startDate) state.startDate = entry.date;
+        showToast('Log baru tersimpan!');
+      }
+      saveState();
+      closeModal('logModal');
+      renderAll();
+    });
+
+    document.getElementById('campRateType').addEventListener('change', syncCampRateLabel);
+
+    document.getElementById('campaignForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('campId').value;
+      const camp = {
+        id: id || ('c_' + Date.now()),
+        name: document.getElementById('campName').value.trim(),
+        rateType: document.getElementById('campRateType').value === 'video' ? 'video' : 'views',
+        rpm: Math.max(0, parseInt(document.getElementById('campRpm').value, 10) || 0),
+        platform: document.getElementById('campPlatform').value
+      };
+      if (id) {
+        const idx = state.campaigns.findIndex((c) => c.id === id);
+        if (idx !== -1) state.campaigns[idx] = camp;
+        showToast('Campaign diperbarui');
+      } else {
+        state.campaigns.push(camp);
+        showToast('Campaign ditambahkan');
+      }
+      saveState();
+      closeModal('campaignModal');
+      renderAll();
+    });
+
+    document.getElementById('deleteCampBtn').addEventListener('click', () => {
+      const id = document.getElementById('campId').value;
+      state.campaigns = state.campaigns.filter((c) => c.id !== id);
+      if (ui.campaignFilter === id) ui.campaignFilter = 'all';
+      saveState();
+      closeModal('campaignModal');
+      renderAll();
+      showToast('Campaign dihapus');
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.startDate = document.getElementById('settingStartDate').value;
+      state.targetCuan = Math.max(0, parseInt(document.getElementById('settingTargetCuan').value, 10) || 0);
+      state.targetVideos = Math.max(1, parseInt(document.getElementById('settingTargetVideos').value, 10) || 1);
+      saveState();
+      closeModal('settingsModal');
+      renderAll();
+      showToast('Pengaturan disimpan');
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const header = 'Tanggal,Platform,Campaign,Video,Views,Cuan_Rp,Catatan\n';
+      const rows = [...state.logs].sort((a, b) => a.date.localeCompare(b.date)).map((l) => {
+        const camp = state.campaigns.find((c) => c.id === l.campaignId);
+        const plat = `"${getLogPlatforms(l).join(' + ')}"`;
+        const safeNote = `"${String(l.note || '').replace(/"/g, '""')}"`;
+        const safeCamp = `"${String(camp ? camp.name : '').replace(/"/g, '""')}"`;
+        return `${l.date},${plat},${safeCamp},${l.videos},${l.views},${l.cuan},${safeNote}`;
+      }).join('\n');
+      downloadFile(`clip-log-${TODAY}.csv`, header + rows, 'text/csv;charset=utf-8;');
+      showToast('CSV berhasil diunduh');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      downloadFile(`clip-log-backup-${TODAY}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('Backup JSON berhasil diunduh');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && Array.isArray(parsed.logs) && Array.isArray(parsed.campaigns)) {
+            state = parsed;
+            saveState();
+            closeModal('backupModal');
+            renderAll();
+            showToast('Backup berhasil dipulihkan!');
+          } else {
+            showToast('Format JSON tidak valid');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('loadDemoBtn').addEventListener('click', () => {
+      state = buildDemoState();
+      ui.campaignFilter = 'all';
+      ui.platformFilter = 'all';
+      saveState();
+      closeModal('backupModal');
+      renderAll();
+      showToast('Data contoh dimuat');
+    });
+
+    document.getElementById('wipeAllBtn').addEventListener('click', () => {
+      document.getElementById('confirmWipeBox').classList.remove('hidden');
+    });
+    document.getElementById('confirmWipeNo').addEventListener('click', () => {
+      document.getElementById('confirmWipeBox').classList.add('hidden');
+    });
+    document.getElementById('confirmWipeYes').addEventListener('click', () => {
+      state = buildEmptyState();
+      ui.campaignFilter = 'all';
+      ui.platformFilter = 'all';
+      saveState();
+      closeModal('backupModal');
+      renderAll();
+      showToast('Semua data dihapus');
+    });
+
+    // Init
+    renderAll();
+  </script>
+</body>
+</html>
